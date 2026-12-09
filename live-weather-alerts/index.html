@@ -1,9 +1,12 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en-US">
   <head>
     <title>Real(ish)time weather alerts</title>
-     <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
-    <link rel="stylesheet" href="https://suddenlygreg.com/static-assets/main.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://suddenlygreg.com/static-assets/main.css"
+    />
     <style type="text/css">
       grid-container {
         margin-top: 1rem;
@@ -22,7 +25,7 @@
           font-size: 1.4rem;
           font-weight: bold;
           padding: 1rem;
-          background-color: #F66;
+          background-color: #f66;
           border-radius: 5px 5px 0 0;
         }
 
@@ -39,8 +42,9 @@
     <main>
       The weather alerts displayed here come from the
       <a href="https://api.weather.gov">National Weather Service public API</a>.
-      This website is in <strong><em>absolute no way</em></strong> authoritative.
-      Authoritative weather alerts in the United States are managed by the
+      This website is in
+      <strong><em>absolutely no way</em></strong> authoritative. Authoritative
+      weather alerts in the United States are issued by the
       <a href="https://www.weather.gov">National Weather Service</a> only.
 
       <grid-container>
@@ -51,18 +55,21 @@
       import MD from "https://unpkg.com/markdown-it@15.0.0/dist/browser/markdown-it.esm.min.mjs";
       const md = new MD();
 
-      const socket = new WebSocket("wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?dids=did:plc:akfyudbcwqxkkph5onh3coxn&collections=com.mytinygiraffe.wx.alert.v1&kinds=commit")
+      const socket = new WebSocket(
+        "wss://jetstream.us-east.bsky.network/xrpc/network.bsky.jetstream.subscribeEvents?dids=did:plc:akfyudbcwqxkkph5onh3coxn&collections=com.mytinygiraffe.wx.alert.v1&kinds=commit",
+      );
 
       const column = document.querySelector("grid-column");
 
-      const create = (key,record) => {
-        const container = document.createElement("div");
+      const create = (key, record) => {
+        const container = document.createElement("details");
+        container.setAttribute("open", true);
         container.id = `alert_${key}`;
         container.classList.add("alert");
 
-        const event = document.createElement("div");
+        const event = document.createElement("summary");
         event.classList.add("event");
-        event.innerText=record.properties.event;
+        event.innerText = record.properties.event;
         container.append(event);
 
         const desc = document.createElement("div");
@@ -70,24 +77,22 @@
         desc.innerHTML = md.render(record.parsed.description);
         container.append(desc);
 
-        column.insertBefore(container, column.firstChild)
-      }
+        column.insertBefore(container, column.firstChild);
+      };
 
-      const remove = key => {
+      const remove = (key) => {
         document.getElementById(`alert_${key}`)?.remove();
-      }
+      };
 
-      socket.addEventListener("message", event => {
+      socket.addEventListener("message", (event) => {
         const data = JSON.parse(event.data).payload;
 
-        if(data.operation === "create")
-        {
+        if (data.operation === "create") {
           create(data.rkey, data.record);
-        }
-        else if(data.operation === "delete") {
+        } else if (data.operation === "delete") {
           remove(data.rkey);
         }
-      })
+      });
     </script>
   </body>
 </html>
